@@ -14,10 +14,11 @@ class AuthenticatedSessionController extends Controller
     /**
      * Display the login view.
      */
-  public function create(): View
+    public function create(): View
     {
-    return view('front.account.login');
+        return view('front.account.login');
     }
+
     /**
      * Handle an incoming authentication request.
      */
@@ -27,7 +28,20 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('front.account.profile', absolute: false));
+        // Get the logged-in user
+        $user = Auth::user();
+
+        // Redirect based on role
+        if ($user->role === 'superadmin') {
+            return redirect()->route('superadmin.dashboard');
+        }
+
+        if ($user->role === 'admin') {
+            return redirect()->route('admin.dashboard');
+        }
+
+        // Default redirect for normal users
+        return redirect()->route('account.profile');
     }
 
     /**

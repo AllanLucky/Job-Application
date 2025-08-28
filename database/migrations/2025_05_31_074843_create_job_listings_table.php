@@ -11,32 +11,37 @@ return new class extends Migration
      */
     public function up(): void
     {
-       Schema::create('job_listings', function (Blueprint $table) {
-             $table->id();
-             $table->string('title');
-             $table->integer('vacancy')->nullable();
-             $table->string('salary')->nullable();
-             $table->string('location');
-             $table->text('description')->nullable();
-             $table->text('benefits')->nullable();
-             $table->text('responsibility')->nullable();
-             $table->text('qualifications')->nullable();
-             $table->text('keywords')->nullable();
-             $table->string('experience');
-             $table->string('company_name');
-             $table->string('company_location')->nullable();
-             $table->string('company_website')->nullable();
-            $table->integer('status')->default(1);
-            $table->integer('IsFeatured')->default(0);
+        Schema::create('job_listings', function (Blueprint $table) {
+            $table->id();
+            
+            // Job Details
+            $table->string('title');
+            $table->integer('vacancy')->nullable();
+            $table->string('salary')->nullable();
+            $table->string('location');
+            $table->text('description')->nullable();
+            $table->text('benefits')->nullable();
+            $table->text('responsibility')->nullable();
+            $table->text('qualifications')->nullable();
+            $table->text('keywords')->nullable();
+            $table->string('experience');
+            
+            // Company Info
+            $table->string('company_name');
+            $table->string('company_location')->nullable();
+            $table->string('company_website')->nullable();
 
-    // Foreign keys
-    $table->foreignId('category_id')->constrained()->onDelete('cascade');
-    $table->foreignId('job_type_id')->constrained()->onDelete('cascade');
-    $table->foreignId('user_id')->constrained()->onDelete('cascade')->nullable();
+            // Status Flags
+            $table->boolean('status')->default(true);         // true = active
+            $table->boolean('is_featured')->default(false);   // true = featured
 
-    $table->timestamps();
-});
+            // Foreign Keys
+            $table->foreignId('category_id')->constrained()->onDelete('cascade');
+            $table->foreignId('job_type_id')->constrained()->onDelete('cascade');
+            $table->foreignId('user_id')->nullable()->constrained()->onDelete('cascade');
 
+            $table->timestamps();
+        });
     }
 
     /**
@@ -45,6 +50,5 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('job_listings');
-         
     }
 };

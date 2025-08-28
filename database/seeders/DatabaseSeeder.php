@@ -23,8 +23,8 @@ class DatabaseSeeder extends Seeder
         //     'email' => 'test@example.com',
         // ]);
 
-          Category::factory(5)->create();
-          JobType::factory(5)->create();
+          Category::factory(10)->create();
+          JobType::factory(10)->create();
 
     }
 }

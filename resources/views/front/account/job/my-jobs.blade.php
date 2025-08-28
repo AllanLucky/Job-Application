@@ -24,8 +24,6 @@
 
                 {{-- Main Content --}}
                 <div class="col-lg-9">
-
-                    {{-- Success Message --}}
                     @if (session('success'))
                         <div class="alert alert-success alert-dismissible fade show" role="alert">
                             {{ session('success') }}
@@ -33,7 +31,6 @@
                         </div>
                     @endif
 
-                    {{-- Validation Errors --}}
                     @if ($errors->any())
                         <div class="alert alert-danger alert-dismissible fade show" role="alert">
                             <ul class="mb-0">
@@ -48,97 +45,89 @@
                     <div class="card border-0 shadow mb-4 p-3">
                         <div class="card-body card-form">
                             <div class="d-flex justify-content-between">
-                                <div>
-                                    <h3 class="fs-4 mb-1">My Jobs</h3>
-                                </div>
-                                <div style="margin-top: -10px;">
-                                    <a href="{{ route('account.createJob') }}" class="btn btn-primary">Post a Job</a>
-                                </div>
+                                <h3 class="fs-4 mb-1">My Jobs</h3>
+                                <a href="{{ route('account.createJob') }}" class="btn btn-success p-3 mb-2">Post a Job</a>
                             </div>
 
                             <div class="table-responsive">
                                 <table class="table">
                                     <thead class="bg-light">
                                         <tr>
-                                            <th scope="col">Title</th>
-                                            <th scope="col">Job Created</th>
-                                            <th scope="col">Applicants</th>
-                                            <th scope="col">Status</th>
-                                            <th scope="col">Action</th>
+                                            <th>Title</th>
+                                            <th>Job Created</th>
+                                            <th>Applicants</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
                                         </tr>
                                     </thead>
                                     <tbody class="border-0">
-                                        @if ($jobListings->isNotEmpty())
-                                            @foreach ($jobListings as $jobListing)
-                                                <tr class="active">
-                                                    <td>
-                                                        <div class="job-name fw-500">
-                                                            {{ $jobListing->title }}
-                                                        </div>
-                                                        <div class="info1">
-                                                            {{ ucfirst($jobListing->jobType->name ?? '—') }} ·
-                                                            {{ $jobListing->location }}
-                                                        </div>
-                                                    </td>
-                                                    <td>
-                                                        {{ $jobListing->created_at->format('d M, Y') }}
-                                                    </td>
-                                                    <td>
-                                                        {{ $jobListing->applicants_count ?? '0' }} Applications
-                                                    </td>
-                                                    <td>
-                                                        <div
-                                                            class="job-status text-capitalize fw-bold 
-                                                                                    {{ $jobListing->status === 'active' || $jobListing->status == 1 ? 'text-success' : 'text-danger' }}">
-                                                            {{ $jobListing->status === 'active' || $jobListing->status == 1 ? 'Active' : 'Block' }}
-                                                        </div>
-                                                    </td>
-                                                    <td>
-                                                        <div class="action-dots float-end">
-                                                            <a href="#" data-bs-toggle="dropdown" aria-expanded="false">
-                                                                <i class="fa fa-ellipsis-v" aria-hidden="true"></i>
-                                                            </a>
-                                                            <ul class="dropdown-menu dropdown-menu-end">
-                                                                <li>
-                                                                    <a class="dropdown-item" href="">
-                                                                        <i class="fa fa-eye"></i> View
-                                                                    </a>
-                                                                </li>
-                                                                <li>
-                                                                    <a class="dropdown-item" href="">
-                                                                        <i class="fa fa-edit"></i> Edit
-                                                                    </a>
-                                                                </li>
-                                                                <li>
-                                                                    <form action="" method="POST" class="d-inline">
-                                                                        @csrf
-                                                                        @method('DELETE')
-                                                                        <button type="submit" class="dropdown-item">
-                                                                            <i class="fa fa-trash"></i> Remove
-                                                                        </button>
-                                                                    </form>
-                                                                </li>
-                                                            </ul>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            @endforeach
-                                        @else
-                                            <tr>
-                                                <td colspan="5" class="text-center py-4">
-                                                    You have not posted any jobs yet.
+                                        @forelse ($jobListings as $jobListing)
+                                            <tr class="active">
+                                                <td>
+                                                    <div class="job-name fw-500">{{ $jobListing->title }}</div>
+                                                    <div class="info1">
+                                                        {{ ucfirst($jobListing->jobType->name ?? '—') }} ·
+                                                        {{ $jobListing->location }}
+                                                    </div>
+                                                </td>
+                                                <td>{{ $jobListing->created_at->format('d M, Y') }}</td>
+                                                <td>{{ $jobListing->applicants_count ?? '0' }} Applications</td>
+                                                <td>
+                                                    <div
+                                                        class="job-status text-capitalize fw-bold {{ $jobListing->status == 'active' || $jobListing->status == 1 ? 'text-success' : 'text-danger' }}">
+                                                        {{ $jobListing->status == 'active' || $jobListing->status == 1 ? 'Active' : 'Blocked' }}
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="action-dots float-end">
+                                                        <a href="#" data-bs-toggle="dropdown" aria-expanded="false">
+                                                            <i class="fa fa-ellipsis-v" aria-hidden="true"></i>
+                                                        </a>
+                                                        <ul class="dropdown-menu dropdown-menu-end">
+                                                            <li>
+                                                                <a class="dropdown-item" href="#">
+                                                                    <i class="fa fa-eye me-4"></i> View
+                                                                </a>
+                                                            </li>
+                                                            <li>
+                                                                <a class="dropdown-item"
+                                                                    href="{{ route('account.editJob', ['jobId' => $jobListing->id]) }}"
+                                                                    title="Edit Job">
+                                                                    <i class="fa fa-edit me-4"></i> Edit
+                                                                </a>
+                                                            </li>
+                                                            <li>
+                                                                <form action="{{ route('account.deleteJob', $jobListing->id) }}"
+                                                                    method="POST"
+                                                                    onsubmit="return confirm('Are you sure you want to delete this job?');">
+                                                                    @csrf
+                                                                    @method('DELETE')
+                                                                    <button type="submit"
+                                                                        class="dropdown-item bg-red-500 hover:bg-red-600 text-dark px-4 py-2 rounded">
+                                                                        <i class="fa fa-trash me-4"></i>Delete
+                                                                    </button>
+                                                                </form>
+
+                                                            </li>
+                                                        </ul>
+                                                    </div>
                                                 </td>
                                             </tr>
-                                        @endif
+                                        @empty
+                                            <tr>
+                                                <td colspan="5" class="text-center py-4">You have not posted any jobs yet.</td>
+                                            </tr>
+                                        @endforelse
                                     </tbody>
                                 </table>
-                                {{-- Pagination Links --}}
+
+                                {{-- Pagination --}}
                                 <div class="mt-3">
                                     {{ $jobListings->links() }}
                                 </div>
                             </div>
                         </div>
-                    </div> {{-- End Main Content --}}
+                    </div> {{-- End Card --}}
                 </div>
             </div>
         </div>

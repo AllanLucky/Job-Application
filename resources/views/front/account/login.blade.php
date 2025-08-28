@@ -43,13 +43,14 @@
                                     placeholder="Enter Password" required>
                             </div>
                             <div class="d-flex justify-content-between align-items-center">
-                                <button type="submit" class="btn btn-primary mt-2">Login</button>
-                                <a href="forgot-password.html" class="mt-3">Forgot Password?</a>
+                                <button type="submit" class="btn btn-success mt-2">Login</button>
+                                <a href="forgot-password.html" class="mt-3 btn btn-outline-success">Forgot Password?</a>
                             </div>
                         </form>
                     </div>
                     <div class="mt-4 text-center">
-                        <p>Do not have an account? <a href="{{ route('account.registration') }}">Register</a></p>
+                        <p>Do not have an account? <a href="{{ route('account.registration') }}"
+                                class="btn btn-outline-success">Register</a></p>
                     </div>
                 </div>
             </div>

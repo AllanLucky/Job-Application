@@ -9,11 +9,8 @@ class JobListing extends Model
 {
     use HasFactory;
 
-    /**
-     * The attributes that are mass assignable.
-     */
     protected $fillable = [
-        'user_id',           // ← add this
+        'user_id',
         'title',
         'category_id',
         'vacancy',
@@ -29,32 +26,59 @@ class JobListing extends Model
         'company_location',
         'company_website',
         'job_type_id',
-        'status',            // if you have a status column
-        'IsFeatured',        // if you have an IsFeatured column
+        'status',
+        'is_featured',
     ];
 
-    /**
-     * Each JobListing “belongs to” exactly one User.
-     */
+    protected $casts = [
+        'is_featured' => 'boolean',
+        'status' => 'boolean',
+    ];
+
+    /*
+    |--------------------------------------------------------------------------
+    | Relationships
+    |--------------------------------------------------------------------------
+    */
+
     public function user()
     {
-        return $this->belongsTo(\App\Models\User::class);
+        return $this->belongsTo(User::class);
     }
 
-    /**
-     * Each JobListing “belongs to” one Category.
-     */
     public function category()
     {
-        return $this->belongsTo(\App\Models\Category::class);
+        return $this->belongsTo(Category::class);
     }
 
-    /**
-     * Each JobListing “belongs to” one JobType.
-     */
     public function jobType()
     {
-        return $this->belongsTo(\App\Models\JobType::class);
+        return $this->belongsTo(JobType::class);
+    }
+
+    public function applications()
+    {
+        return $this->hasMany(JobApplication::class, 'job_id');
+    }
+
+    public function savedJobs()
+    {
+        return $this->hasMany(SavedJob::class, 'job_id');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Scopes
+    |--------------------------------------------------------------------------
+    */
+
+    public function scopeFeatured($query)
+    {
+        return $query->where('is_featured', true);
+    }
+
+    public function scopeActive($query)
+    {
+        return $query->where('status', true);
     }
 }
-

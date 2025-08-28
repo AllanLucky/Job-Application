@@ -54,12 +54,13 @@
                                 <input type="password" name="password_confirmation" id="password_confirmation"
                                     class="form-control" placeholder="Confirm Password" required>
                             </div>
-                            <button type="submit" class="btn btn-primary mt-2">Register</button>
+                            <button type="submit" class="btn btn-success mt-2">Register</button>
                         </form>
                     </div>
 
                     <div class="mt-1 text-center">
-                        <p>Already have an account? <a href="{{ route('account.login') }}">Login</a></p>
+                        <p>Already have an account? <a href="{{ route('account.login') }}" class="btn btn-outline-success me-1">Login</a>
+                        </p>
                     </div>
 
                 </div>

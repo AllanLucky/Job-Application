@@ -106,7 +106,7 @@
                             </div>
 
                             <div class="card-footer p-4">
-                                <button type="submit" class="btn btn-primary">Update Profile</button>
+                                <button type="submit" class="btn btn-success">Update Profile</button>
                             </div>
                         </form>
                     </div>
@@ -149,7 +149,7 @@
                             </div>
 
                             <div class="card-footer p-4">
-                                <button type="submit" class="btn btn-primary">Change Password</button>
+                                <button type="submit" class="btn btn-success">Change Password</button>
                             </div>
                         </form>
                     </div>

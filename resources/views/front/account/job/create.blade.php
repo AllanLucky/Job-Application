@@ -165,7 +165,7 @@
 
                             {{-- Submit Button --}}
                             <div class="card-footer p-4 d-flex justify-content-center">
-                                <button type="submit" class="btn btn-primary">Save Job</button>
+                                <button type="submit" class="btn btn-success">Create Job</button>
                             </div>
                         </div>
                     </form>
