@@ -19,10 +19,11 @@ class AccountController extends Controller
     public function __construct()
     {
         $this->middleware('auth')->only([
-            'createJob', 'storeJob', 'myJobs', 'editJob', 'updateJob', 'deleteJob', 'myJobApplications', 'removeJobApplication'
+            'createJob', 'storeJob', 'myJobs', 'editJob', 'updateJob', 'deleteJob', 'myJobApplications', 'removeJobApplication', 'savedJobs', 'removeSavedJob'
         ]);
     }
 
+    // ================= Registration & Login =================
     public function registration()
     {
         return view('front.account.registration');
@@ -67,6 +68,13 @@ class AccountController extends Controller
         ])->withInput();
     }
 
+    public function logout()
+    {
+        Auth::logout();
+        return redirect()->route('account.login');
+    }
+
+    // ================= Profile =================
     public function profile()
     {
         $user = Auth::user();
@@ -84,7 +92,7 @@ class AccountController extends Controller
         ]);
 
         $user = Auth::user();
-        /** @var \App\Models\User $user */
+         /** @var \App\Models\User $user */
 
         if ($request->hasFile('image')) {
             if ($user->image && file_exists(public_path('assets/images/' . $user->image))) {
@@ -128,12 +136,7 @@ class AccountController extends Controller
         return redirect()->route('account.profile')->with('success', 'Password updated successfully!');
     }
 
-    public function logout()
-    {
-        Auth::logout();
-        return redirect()->route('account.login');
-    }
-
+    // ================= Job Management =================
     public function createJob()
     {
         $categories = Category::where('status', 1)->orderBy('name')->get();
@@ -160,6 +163,7 @@ class AccountController extends Controller
             'qualifications' => 'nullable|string',
             'keywords' => 'nullable|string',
             'job_type_id' => 'required|exists:job_types,id',
+            'is_featured' => 'nullable|boolean',
         ]);
 
         JobListing::create([
@@ -179,6 +183,7 @@ class AccountController extends Controller
             'qualifications' => $request->qualifications,
             'keywords' => $request->keywords,
             'job_type_id' => $request->job_type_id,
+            'is_featured' => $request->has('is_featured'),
         ]);
 
         $user = Auth::user();
@@ -237,9 +242,13 @@ class AccountController extends Controller
             'qualifications' => 'nullable|string',
             'keywords' => 'nullable|string',
             'job_type_id' => 'required|exists:job_types,id',
+            'is_featured' => 'nullable|boolean',
         ]);
 
-        $jobListing->update($request->all());
+        $jobListing->update(array_merge(
+            $request->all(),
+            ['is_featured' => $request->has('is_featured')]
+        ));
 
         return redirect()->route('account.myJobs')->with('success', 'Job updated successfully!');
     }
@@ -260,9 +269,10 @@ class AccountController extends Controller
         return redirect()->route('account.myJobs')->with('success', 'Job deleted successfully!');
     }
 
+    // ================= Job Applications =================
     public function myJobApplications()
     {
-       $jobApplications = JobApplication::where('user_id', Auth::id())
+        $jobApplications = JobApplication::where('user_id', Auth::id())
             ->with(['job.jobType', 'job.category'])
             ->orderBy('created_at', 'DESC')
             ->paginate(5);
@@ -286,38 +296,38 @@ class AccountController extends Controller
         return redirect()->route('account.myJobApplications')->with('success', 'Job application deleted successfully!');
     }
 
-    public function savedJobs(){
-         $savedJobs = SavedJob::where('user_id', Auth::id())
-         ->with([
-            'job',
-            'job.jobType',
-            'job.applications',
-        ])
-         ->orderBy('created_at', 'DESC')
-           ->paginate(12);
+    // ================= Saved Jobs =================
+    public function savedJobs()
+    {
+        $savedJobs = SavedJob::where('user_id', Auth::id())
+            ->with([
+                'job',
+                'job.jobType',
+                'job.applications',
+            ])
+            ->orderBy('created_at', 'DESC')
+            ->paginate(12);
 
-           return view('front.account.job.savedJobs', [
-           'savedJobs' => $savedJobs,
+        return view('front.account.job.savedJobs', compact('savedJobs'));
+    }
+
+    public function removeSavedJob(Request $request)
+    {
+        $request->validate([
+            'savedJobId' => 'required|integer|exists:saved_jobs,id',
         ]);
-     
-       }
 
-      // Remove the Job from Saved Jobs
-       public function removeSavedJob(Request $request)  {
-            $request->validate([
-        'savedJobId' => 'required|integer|exists:saved_jobs,id',
-       ]);
-       $savedJob = SavedJob::where([
-        'user_id' => Auth::id(),
-        'id' => $request->savedJobId,
-      ])->first();
+        $savedJob = SavedJob::where([
+            'user_id' => Auth::id(),
+            'id' => $request->savedJobId,
+        ])->first();
 
-      if (!$savedJob) {
-        return redirect()->route('account.savedJobs')->with('error', 'Saved job not found or unauthorized.');
+        if (!$savedJob) {
+            return redirect()->route('account.savedJobs')->with('error', 'Saved job not found or unauthorized.');
+        }
 
-      }
-       $savedJob->delete();
+        $savedJob->delete();
 
-      return redirect()->route('account.savedJobs')->with('success', 'Job delete  from saved jobs successfully!');
-    }   
+        return redirect()->route('account.savedJobs')->with('success', 'Job removed from saved jobs successfully!');
+    }
 }

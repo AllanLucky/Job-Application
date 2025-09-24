@@ -13,13 +13,9 @@
                 @endif
 
                 <div class="card">
-                    <div class="card-header">
-                        <h4 class="fw-bold fs-5">
-                            Jobs
-                            <a href="{{ route('admin.jobs.create') }}" class="btn btn-success float-end">
-                                Add Job
-                            </a>
-                        </h4>
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h4 class="fw-bold fs-5 mb-0">Jobs</h4>
+                        <a href="{{ route('admin.jobs.create') }}" class="btn btn-success">Add Job</a>
                     </div>
 
                     <div class="card-body">
@@ -28,6 +24,7 @@
                                 <tr>
                                     <th>ID</th>
                                     <th>Title</th>
+                                    <th>Featured</th>
                                     <th>Applications</th>
                                     <th>Created By</th>
                                     <th>Posted On</th>
@@ -41,7 +38,15 @@
                                         <td>{{ $jobListing->id }}</td>
                                         <td>{{ $jobListing->title }}</td>
                                         <td>
-                                            <a href="{{ route('admin.jobs.applicants', $jobListing->id) }}" class="btn btn-sm">
+                                            @if($jobListing->is_featured)
+                                                <span class="badge bg-warning text-dark">Featured</span>
+                                            @else
+                                                <span class="badge bg-secondary">No</span>
+                                            @endif
+                                        </td>
+                                        <td>
+                                            <a href="{{ route('admin.jobs.applicants', $jobListing->id) }}"
+                                                class="btn btn-sm btn-info">
                                                 Applicants ({{ $jobListing->applicantUserCount }})
                                             </a>
                                         </td>
@@ -54,14 +59,14 @@
                                         </td>
                                         <td>
                                             <a href="{{ route('admin.jobs.edit', $jobListing->id) }}"
-                                                class="btn btn-primary btn-sm me-3">Edit</a>
+                                                class="btn btn-primary btn-sm me-2">Edit</a>
 
                                             @if ($jobListing->is_active)
                                                 <a href="{{ route('admin.jobs.deactivate', $jobListing->id) }}"
-                                                    class="btn btn-warning btn-sm me-3">Deactivate</a>
+                                                    class="btn btn-warning btn-sm me-2">Deactivate</a>
                                             @else
                                                 <a href="{{ route('admin.jobs.activate', $jobListing->id) }}"
-                                                    class="btn btn-success btn-sm me-3">Activate</a>
+                                                    class="btn btn-success btn-sm me-2">Activate</a>
                                             @endif
 
                                             <form action="{{ route('admin.jobs.destroy', $jobListing->id) }}" method="POST"
@@ -77,11 +82,17 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="7" class="text-center">No jobs found.</td>
+                                        <td colspan="8" class="text-center">No jobs found.</td>
                                     </tr>
                                 @endforelse
                             </tbody>
                         </table>
+
+                        @if ($jobListings->hasPages())
+                            <div class="mt-3">
+                                {{ $jobListings->links() }}
+                            </div>
+                        @endif
                     </div>
                 </div>
 
